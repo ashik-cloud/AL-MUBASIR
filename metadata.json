@@ -1,0 +1,6 @@
+{
+  "name": "ALMUBASIR",
+  "description": "Step-by-step government labor system milestone tracker, status verification, document requirement checker, and rule guidelines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

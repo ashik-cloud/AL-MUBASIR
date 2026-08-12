@@ -184,6 +184,42 @@ val sampleStar365Products = listOf(
         stock = 40,
         categoryId = "Perfumes",
         vendorId = "star365-perfumes"
+    ),
+    Product(
+        id = "thamp-01",
+        title = "Thampmile Premium Saffron 1g / زعفران ثامبمايل الفاخر",
+        description = "Pure Iranian saffron for cooking and gifting / زعفران نقي للطهي والهدايا",
+        price = 95.0,
+        stock = 50,
+        categoryId = "Groceries",
+        vendorId = "thampmile"
+    ),
+    Product(
+        id = "thamp-02",
+        title = "Thampmile Smart Home Voice Lamp / مصباح ذكي ثامبمايل",
+        description = "Wi-Fi enabled LED lamp with voice control support / مصباح LED ذكي يدعم التحكم الصوتي",
+        price = 165.0,
+        stock = 35,
+        categoryId = "Home",
+        vendorId = "thampmile"
+    ),
+    Product(
+        id = "thamp-03",
+        title = "Thampmile Wireless Noise Cancelling Earbuds / سماعات ثامبمايل",
+        description = "Compact wireless earbuds with active noise cancellation / سماعات لاسلكية مع إلغاء الضوضاء",
+        price = 249.0,
+        stock = 45,
+        categoryId = "Electronics",
+        vendorId = "thampmile"
+    ),
+    Product(
+        id = "thamp-04",
+        title = "Thampmile Oud Perfume Oil 15ml / عطر ثامبمايل العودي",
+        description = "Long-lasting oud perfume oil with royal Arabian notes / عطر عودي فاخر بثبات عالي",
+        price = 125.0,
+        stock = 30,
+        categoryId = "Perfumes",
+        vendorId = "thampmile"
     )
 )
 
@@ -191,13 +227,15 @@ val sampleStar365Products = listOf(
 @Composable
 fun StarMartShoppingScreen(
     repository: CommerceRepository = remember { CommerceRepository() },
-    onBackToHub: () -> Unit
+    onBackToHub: () -> Unit,
+    initialVendor: String = "All Vendors / الكل"
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All / الكل") }
+    var selectedVendor by remember { mutableStateOf(initialVendor) }
     var cartItems by remember { mutableStateOf<List<CartItem>>(emptyList()) }
     var showCartModal by remember { mutableStateOf(false) }
     var selectedPaymentMethod by remember { mutableStateOf("Mada / مدى") }
@@ -208,15 +246,19 @@ fun StarMartShoppingScreen(
     var orderSuccessDialog by remember { mutableStateOf<PlaceOrderResult.Success?>(null) }
 
     val categories = listOf("All / الكل", "Groceries", "Beverages", "Home", "Electronics", "Perfumes")
+    val vendors = listOf("All Vendors / الكل", "STAR365", "Thampmile / ثامبمايل")
 
-    val filteredProducts = remember(selectedCategory, searchQuery) {
+    val filteredProducts = remember(selectedCategory, selectedVendor, searchQuery) {
         sampleStar365Products.filter { product ->
+            val matchesVendor = selectedVendor.startsWith("All") ||
+                    (selectedVendor.startsWith("STAR365") && product.vendorId.startsWith("star365")) ||
+                    (selectedVendor.startsWith("Thampmile") && product.vendorId.startsWith("thampmile"))
             val matchesCategory = selectedCategory.startsWith("All") || product.categoryId.equals(selectedCategory, ignoreCase = true)
             val matchesSearch = searchQuery.isBlank() ||
                     product.title.contains(searchQuery, ignoreCase = true) ||
                     product.description.contains(searchQuery, ignoreCase = true) ||
                     product.categoryId.contains(searchQuery, ignoreCase = true)
-            matchesCategory && matchesSearch
+            matchesVendor && matchesCategory && matchesSearch
         }
     }
 
@@ -234,9 +276,9 @@ fun StarMartShoppingScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Star, contentDescription = null, tint = GovGold, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("STAR365 Marketplace", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("STAR365 + Thampmile Marketplace", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text("Supermarket • Groceries • Electronics • Home / متجر سوبرماركت365", color = Color(0xFFA5F3FC), fontSize = 10.sp)
+                        Text("Supermarket • Marketplace • Electronics • Home / متجر سوبرماركت365 و ثامبمايل", color = Color(0xFFA5F3FC), fontSize = 10.sp)
                     }
                 },
                 navigationIcon = {
@@ -327,6 +369,41 @@ fun StarMartShoppingScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("star365_search_input")
             )
+
+            // Vendor Filter Scrollable Chips
+            ScrollableTabRow(
+                selectedTabIndex = vendors.indexOf(selectedVendor).coerceAtLeast(0),
+                containerColor = GovNavy,
+                contentColor = Color.White,
+                edgePadding = 16.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                vendors.forEach { vendor ->
+                    val isSelected = selectedVendor == vendor
+                    Tab(
+                        selected = isSelected,
+                        onClick = { selectedVendor = vendor },
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp)
+                    ) {
+                        Surface(
+                            color = if (isSelected) GovGold else GovCardVariant,
+                            contentColor = if (isSelected) GovNavy else Color.White,
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(1.dp, if (isSelected) GovGold else GovBorder),
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        ) {
+                            Text(
+                                text = vendor,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Category Filter Scrollable Chips
             ScrollableTabRow(

@@ -46,6 +46,7 @@ fun MainGovMilestoneScreen(
     viewModel: GovMilestoneViewModel = viewModel()
 ) {
     var selectedBottomTab by remember { mutableIntStateOf(0) } // 0 = Hub, 1 = Services Dashboard, 2 = Shopping, 3 = Milestones, 4 = Checklist, 5 = Payments, 6 = Rules
+    var selectedShoppingVendor by remember { mutableStateOf("All Vendors / الكل") }
     var isBiometricUnlocked by remember { mutableStateOf(false) }
     var showBiometricAuthDialog by remember { mutableStateOf(false) }
     var pendingTabTarget by remember { mutableIntStateOf(1) }
@@ -206,7 +207,14 @@ fun MainGovMilestoneScreen(
             when (selectedBottomTab) {
                 0 -> SuperAppHubScreen(
                     onEnterCorporateServices = { navigateToTab(1) },
-                    onEnterStarMartShopping = { navigateToTab(2) }
+                    onEnterStarMartShopping = {
+                        selectedShoppingVendor = "All Vendors / الكل"
+                        navigateToTab(2)
+                    },
+                    onEnterThampmileShopping = {
+                        selectedShoppingVendor = "Thampmile / ثامبمايل"
+                        navigateToTab(2)
+                    }
                 )
                 1 -> ApplicationsDashboardScreen(
                     allRequests = allRequests,
@@ -220,7 +228,8 @@ fun MainGovMilestoneScreen(
                     onOpenPaymentGateway = { showPaymentGatewayDialog = true }
                 )
                 2 -> StarMartShoppingScreen(
-                    onBackToHub = { selectedBottomTab = 0 }
+                    onBackToHub = { selectedBottomTab = 0 },
+                    initialVendor = selectedShoppingVendor
                 )
                 3 -> MilestoneTrackerScreen(
                     requests = filteredRequests,
